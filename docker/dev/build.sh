@@ -28,7 +28,12 @@ echo "Building VillageSQL development Docker image..."
 # the docker user write back to the host without permission mess. The machine
 # on which the image was built has to be the machine on which the corresponding
 # container runs. For devs, that's a fair enough assumption.
+#
+# DOCKER_BUILD_ARGS adds extra docker build options, for example
+# "--network=host" on hosts where the Docker bridge has no outbound network.
+# shellcheck disable=SC2086
 docker build \
+	${DOCKER_BUILD_ARGS:-} \
 	--build-arg USER_ID="$(id -u)" \
 	--build-arg GROUP_ID="$(id -g)" \
 	--build-arg USER_NAME="$(id -un)" \
