@@ -69,18 +69,19 @@ static void write_type(rapidjson::Writer<rapidjson::StringBuffer> &w,
     w.String(type_id_to_str(t.id));
 }
 
-static std::string registration_to_json(const vef_registration_t *r) {
+static std::string registration_to_json(const vef_registration_t *r,
+                                        const std::string &extension_name,
+                                        const std::string &extension_version) {
   rapidjson::StringBuffer buf;
   rapidjson::Writer<rapidjson::StringBuffer> w(buf);
 
   w.StartObject();
 
   w.Key("extension_name");
-  w.String(r->deprecated_extension_name ? r->deprecated_extension_name : "");
+  w.String(extension_name.c_str());
 
   w.Key("extension_version");
-  w.String(r->deprecated_extension_version ? r->deprecated_extension_version
-                                           : "");
+  w.String(extension_version.c_str());
 
   std::string sdk_ver = std::to_string(r->sdk_version.major) + "." +
                         std::to_string(r->sdk_version.minor) + "." +
@@ -230,7 +231,8 @@ int fill_extension_registration(THD *thd, Table_ref *tables, Item *) {
     table->field[FIELD_NEGOTIATED_PROTOCOL]->store(
         static_cast<longlong>(reg.negotiated_protocol), true);
 
-    const std::string json = registration_to_json(r);
+    const std::string json = registration_to_json(r, desc->extension_name(),
+                                                  desc->extension_version());
     table->field[FIELD_REGISTRATION_JSON]->store(json.c_str(), json.length(),
                                                  cs);
 
